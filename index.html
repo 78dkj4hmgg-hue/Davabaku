@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>System Failure</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background-color: #000;
+            color: #d1d1d6;
+            font-family: "Courier New", Courier, monospace;
+            height: 100vh; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        /* Flaş Efekti */
+        #flash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; opacity: 0; z-index: 1000; pointer-events: none;
+        }
+
+        /* Japonca Kod Akış Alanı */
+        #terminal {
+            flex-grow: 1;
+            padding: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #444; /* Yarı saydam gri */
+        }
+
+        /* En Alttaki Küçük Bildirim */
+        #status-bar {
+            width: 100%;
+            padding: 20px 0 40px 0;
+            text-align: center;
+            font-family: -apple-system, sans-serif;
+            font-size: 13px;
+            color: #8e8e93;
+            display: none;
+            border-top: 0.3px solid #333;
+        }
+    </style>
+</head>
+<body onclick="runPrank()">
+
+    <div id="flash"></div>
+    <div id="terminal"></div>
+    <div id="status-bar">● カメラへのアクセスが許可されました (Kamera erişimine izin verildi)</div>
+
+    <audio id="shutter"><source src="https://www.soundjay.com/camera/camera-shutter-click-01.mp3"></audio>
+    <audio id="staticSound" loop><source src="https://www.soundjay.com/misc/sounds/static-noise-1.mp3"></audio>
+
+    <script>
+        let isRunning = false;
+        // Japonca sistem terimleri
+        const japCodes = [
+            "システム侵入", "メモリオーバーフロー", "カメラ接続", 
+            "データ送信中", "0x8F22A", "ルートアクセス", 
+            "プロトコル初期化", "ユーザー追跡", "画像取得", "完了"
+        ];
+
+        function runPrank() {
+            if (isRunning) return;
+            isRunning = true;
+
+            // 1. Deklanşör Sesi ve Flaş
+            document.getElementById('shutter').play();
+            let flash = document.getElementById('flash');
+            flash.style.opacity = "1";
+            
+            setTimeout(() => {
+                flash.style.transition = "opacity 0.8s ease-out";
+                flash.style.opacity = "0";
+                
+                // 2. Aşırı Yükleme/Statik Sesini Başlat
+                document.getElementById('staticSound').play();
+
+                // 3. Japonca Kodları ve Rakamları Yazdır
+                let terminal = document.getElementById('terminal');
+                let i = 0;
+                let interval = setInterval(() => {
+                    let randomJap = japCodes[Math.floor(Math.random() * japCodes.length)];
+                    let randomNum = Math.floor(Math.random() * 999999);
+                    terminal.innerHTML += `> ${randomJap} [${randomNum}] ... <span style="color:red">ERROR</span><br>`;
+                    
+                    i++;
+                    if (i > 30) { // Akış süresi
+                        clearInterval(interval);
+                        // Sesleri durdur ve en alttaki yazıyı göster
+                        document.getElementById('staticSound').pause();
+                        document.getElementById('status-bar').style.display = "block";
+                    }
+                }, 60);
+
+            }, 100);
+        }
+
+        // Otomatik başlatma denemesi (Kullanıcı etkileşimi şarttır, bu yüzden ekranı tıklamasını iste)
+        setTimeout(() => { if(!isRunning) runPrank(); }, 1000);
+    </script>
+</body>
+</html>
